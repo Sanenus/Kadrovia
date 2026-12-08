@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KADROVIA — Content Production Agency</title>
+
+  <!-- Шрифт Inter для чёткой типографики -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            bgBase: '#141414',
+            bgElevated: '#181818',
+            cardSurface: '#1E1E1E',
+            cardHover: '#242424',
+            brandOrange: '#FF5500',
+            brandOrangeLight: '#FF6A1A',
+            brandViolet: '#5B189A',
+            brandPurple: '#7A28CB',
+            brandCyan: '#38E8FF',
+            brandAqua: '#22D3EE',
+          },
+          boxShadow: {
+            glowOrange: '0 8px 28px -6px rgba(255, 85, 0, 0.38)',
+            glowCyan: '0 8px 24px -6px rgba(56, 232, 255, 0.28)',
+            cardDark: '0 10px 30px -10px rgba(0, 0, 0, 0.65)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Базовые стили и защита от горизонтального скролла в Telegram WebView */
+    html, body {
+      background-color: #141414;
+      color: #F5F5F7;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Фирменный градиент логотипа: оранжевый -> фиолетовый -> циан */
+    .kadrovia-gradient-text {
+      background: linear-gradient(95deg, #FF6A1A 0%, #9D34E6 48%, #38E8FF 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .kadrovia-gradient-bg {
+      background: linear-gradient(135deg, #FF5500 0%, #7A28CB 55%, #22D3EE 100%);
+    }
+
+    .kadrovia-cta-btn {
+      background: linear-gradient(95deg, #FF5500 0%, #FF6A1A 55%, #7A28CB 100%);
+      transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .kadrovia-cta-btn:hover {
+      filter: brightness(1.07);
+      box-shadow: 0 10px 30px -6px rgba(255, 85, 0, 0.45);
+    }
+
+    .kadrovia-cta-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Стеклянная карточка с тонкой границей */
+    .glass-card {
+      background: linear-gradient(180deg, rgba(34, 34, 34, 0.92) 0%, rgba(25, 25, 25, 0.96) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Кастомный ползунок (range input) в фирменных цветах */
+    input[type="range"].kadrovia-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: #2C2C30;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].kadrovia-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #FF6A1A 0%, #38E8FF 100%);
+      border: 2px solid #141414;
+      box-shadow: 0 0 12px rgba(56, 232, 255, 0.45);
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+
+    input[type="range"].kadrovia-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    input[type="range"].kadrovia-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #FF6A1A 0%, #38E8FF 100%);
+      border: 2px solid #141414;
+      box-shadow: 0 0 12px rgba(56, 232, 255, 0.45);
+      cursor: pointer;
+    }
+
+    /* Плавная анимация тост-уведомления */
+    @keyframes toastPop {
+      0% { opacity: 0; transform: translate(-50%, 14px) scale(0.95); }
+      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+
+    .toast-visible {
+      animation: toastPop 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Ненавязчивая анимация верхнего логотипа Kadrovia */
+    @keyframes kadroviaLogoGlow {
+      0%, 100% {
+        filter: drop-shadow(0 0 4px rgba(255, 85, 0, 0.22)) drop-shadow(0 0 6px rgba(67, 232, 255, 0.14));
+      }
+      50% {
+        filter: drop-shadow(0 0 8px rgba(255, 85, 0, 0.42)) drop-shadow(0 0 11px rgba(67, 232, 255, 0.28));
+      }
+    }
+
+    @keyframes kadroviaPlayPulse {
+      0%, 100% {
+        transform: translateX(0px) scale(1);
+        opacity: 0.92;
+      }
+      50% {
+        transform: translateX(1.3px) scale(1.04);
+        opacity: 1;
+      }
+    }
+
+    .kadrovia-header-logo {
+      animation: kadroviaLogoGlow 3.6s ease-in-out infinite;
+      transition: transform 0.25s ease;
+    }
+
+    .group:hover .kadrovia-header-logo {
+      transform: scale(1.04);
+    }
+
+    .kadrovia-play-shape {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: kadroviaPlayPulse 3.6s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .kadrovia-header-logo,
+      .kadrovia-play-shape {
+        animation: none;
+      }
+    }
+
+    /* Скрытие скроллбара для горизонтальных чипсов на мобильных */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-[#141414] text-[#F5F5F7] antialiased selection:bg-[#FF5500]/30 selection:text-white pb-28 sm:pb-12">
+
+  <!-- Верхняя компактная шапка (Telegram Mini App Header) -->
+  <header class="sticky top-0 z-40 bg-[#141414]/90 backdrop-blur-xl border-b border-white/[0.07]">
+      <!-- Логотип KADROVIA (обновлённый верхний знак по присланному логотипу с плавной анимацией) -->
+      <a href="#top" class="flex items-center gap-3 group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-[#1A1A1C] border border-white/10 flex items-center justify-center shadow-inner shrink-0 group-hover:border-[#43E8FF]/40 transition-colors">
+          <svg width="28" height="28" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Логотип Kadrovia" class="kadrovia-header-logo overflow-visible">
+            <defs>
+              <!-- Градиент монограммы K: от #FF5500 через красно-оранжевый к #4B199E -->
+              <linearGradient id="kMonogramGrad" x1="16" y1="14" x2="54" y2="86" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FF5500" />
+                <stop offset="48%" stop-color="#E62E3D" />
+                <stop offset="100%" stop-color="#4B199E" />
+              </linearGradient>
+              <!-- Градиент верхней и нижней скобы справа: от #43E8FF к мягкому персиковому -->
+              <linearGradient id="kBracketGrad" x1="58" y1="16" x2="86" y2="84" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#43E8FF" />
+                <stop offset="52%" stop-color="#9B8CFF" />
+                <stop offset="100%" stop-color="#FFB38A" />
+              </linearGradient>
+              <!-- Градиент треугольника Play: от #43E8FF к мягкому персиковому -->
+              <linearGradient id="kPlayGrad" x1="48" y1="35" x2="72" y2="65" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#43E8FF" />
+                <stop offset="100%" stop-color="#FFB38A" />
+              </linearGradient>
+            </defs>
+
+            <!-- Контурная монограмма K с аккуратными скруглениями -->
+            <path d="M19 21C19 17.6863 21.6863 15 25 15H30C33.3137 15 36 17.6863 36 21V45.2L59.8 17.2C61.5 15.2 64.5 15 66.5 16.7L69.2 19C71.3 20.8 71.5 23.9 69.7 26L46.4 50L69.8 74.5C71.6 76.4 71.5 79.5 69.5 81.3L66.8 83.7C64.8 85.5 61.7 85.3 60 83.3L36 55.3V79C36 82.3137 33.3137 85 30 85H25C21.6863 85 19 82.3137 19 79V21Z"
+                  stroke="url(#kMonogramGrad)" stroke-width="6.2" stroke-linejoin="round" fill="none" />
+
+            <!-- Тонкая внутренняя направляющая стойки K как на присланном знаке -->
+            <path d="M27.5 22V78" stroke="url(#kMonogramGrad)" stroke-width="2.3" stroke-linecap="round" opacity="0.9" />
+
+            <!-- Правые угловые скобы рамки (верхняя бирюзово-голубая, нижняя уходит в персиковый) -->
+            <path d="M61 16H78C81.3137 16 84 18.6863 84 22V39" stroke="url(#kBracketGrad)" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+            <path d="M84 61V78C84 81.3137 81.3137 84 78 84H61" stroke="url(#kBracketGrad)" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+
+            <!-- Треугольник Play внутри рамки с плавным пульсирующим откликом -->
+            <path class="kadrovia-play-shape"
+                  d="M52 38C52 35.8 54.4 34.5 56.2 35.7L71.4 46.2C73 47.3 73 49.7 71.4 50.8L56.2 61.3C54.4 62.5 52 61.2 52 59V38Z"
+                  stroke="url(#kPlayGrad)" stroke-width="6" stroke-linejoin="round" fill="none" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold tracking-wider text-sm sm:text-base text-white">KADROVIA</span>
+            <span class="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-[#38E8FF]/15 text-[#38E8FF] border border-[#38E8FF]/25">TG Mini App</span>
+          </div>
+          <p class="text-[11px] text-neutral-400 tracking-wide">CONTENT PRODUCTION AGENCY</p>
+        </div>
+      </a>
+
+      <!-- Быстрая кнопка перехода в калькулятор -->
+      <a href="#calculator" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#242424] hover:bg-[#2E2E32] text-white border border-white/10 transition flex items-center gap-1.5 shrink-0">
+        <span class="w-2 h-2 rounded-full bg-[#38E8FF] animate-pulse"></span>
+        <span>Калькулятор</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="top" class="max-w-3xl mx-auto px-4 pt-5 space-y-8">
+
+    <!-- 1. HERO & VALUE PROPOSITION -->
+    <section class="relative overflow-hidden rounded-2xl glass-card p-5 sm:p-7">
+      <!-- Декоративные свечения в фирменных цветах -->
+      <div class="pointer-events-none absolute -top-20 -right-20 w-56 h-56 rounded-full bg-[#7A28CB]/20 blur-3xl"></div>
+      <div class="pointer-events-none absolute -bottom-24 -left-16 w-56 h-56 rounded-full bg-[#FF5500]/18 blur-3xl"></div>
+      <div class="pointer-events-none absolute top-1/2 right-6 w-32 h-32 rounded-full bg-[#38E8FF]/10 blur-2xl"></div>
+
+      <div class="relative z-10 space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.05] border border-white/10 text-xs font-medium text-neutral-200">
+          <span class="w-2 h-2 rounded-full bg-[#FF6A1A]"></span>
+          <span>KADROVIA — CONTENT PRODUCTION AGENCY</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl font-black tracking-tight leading-[1.12]">
+          Ты снимаешь — <br class="sm:hidden" />
+          <span class="kadrovia-gradient-text">мы производим.</span>
+        </h1>
+
+        <p class="text-sm sm:text-base text-neutral-300 leading-relaxed">
+          Kadrovia берёт на себя организацию производства контента для YouTube-блогеров: монтаж, рекламные интеграции, Shorts, превью и другие согласованные задачи. Блогер передаёт материалы и согласовывает результат, а агентство координирует работу специалистов.
+        </p>
+
+        <!-- Блок-хайлайт: ОДНА КОМАНДА ВМЕСТО НЕСКОЛЬКИХ ИСПОЛНИТЕЛЕЙ -->
+        <div class="rounded-xl p-4 bg-[#141414]/80 border border-[#38E8FF]/25 space-y-1.5">
+          <div class="flex items-center gap-2 text-xs sm:text-sm font-extrabold uppercase tracking-wide text-[#38E8FF]">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            <span>ОДНА КОМАНДА ВМЕСТО НЕСКОЛЬКИХ ИСПОЛНИТЕЛЕЙ</span>
+          </div>
+          <p class="text-xs sm:text-sm text-neutral-300 leading-relaxed">
+            Мы помогаем сократить время на поиск специалистов, постановку задач и контроль производственного процесса.
+          </p>
+        </div>
+
+        <!-- Быстрые кнопки навигации (CTA) -->
+        <div class="pt-2 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <a href="#packages" class="kadrovia-cta-btn text-white font-semibold text-sm py-3 px-4 rounded-xl text-center shadow-glowOrange flex items-center justify-center gap-2">
+            <span>Пакеты</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <a href="#calculator" class="bg-[#242424] hover:bg-[#2C2C30] active:scale-[0.98] text-white font-semibold text-sm py-3 px-4 rounded-xl text-center border border-[#38E8FF]/35 transition flex items-center justify-center gap-2">
+            <span class="text-[#38E8FF]">✦</span>
+            <span>Калькулятор</span>
+          </a>
+          <a href="#process" class="bg-[#1C1C1F] hover:bg-[#252529] active:scale-[0.98] text-neutral-200 font-semibold text-sm py-3 px-4 rounded-xl text-center border border-white/10 transition flex items-center justify-center gap-2">
+            <span>Как работаем</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. БАЗОВЫЕ ПАКЕТЫ СОТРУДНИЧЕСТВА -->
+    <section id="packages" class="space-y-4 scroll-mt-16">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-[#FF6A1A]">Форматы работы</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">Пакеты сотрудничества</h2>
+        </div>
+        <p class="text-xs text-neutral-400 max-w-sm">
+          Базовые форматы. Объём работ и итоговая стоимость корректируются под задачи, формат и график канала.
+        </p>
+      </div>
+
+      <!-- Переключатель вида на мобильных (Вкладки или Все пакеты) -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" role="tablist" aria-label="Выбор базового пакета">
+        <button type="button" onclick="selectPackageTab('ALL')" id="tab-ALL" class="pkg-tab px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition bg-[#38E8FF]/15 text-[#38E8FF] border border-[#38E8FF]/40">
+          Все пакеты (3)
+        </button>
+        <button type="button" onclick="selectPackageTab('START')" id="tab-START" class="pkg-tab px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition bg-[#1E1E1E] text-neutral-300 border border-white/10 hover:border-white/20">
+          START
+        </button>
+        <button type="button" onclick="selectPackageTab('PRO')" id="tab-PRO" class="pkg-tab px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition bg-[#1E1E1E] text-neutral-300 border border-white/10 hover:border-white/20">
+          PRO
+        </button>
+        <button type="button" onclick="selectPackageTab('PREMIUM')" id="tab-PREMIUM" class="pkg-tab px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition bg-[#1E1E1E] text-neutral-300 border border-white/10 hover:border-white/20">
+          PREMIUM
+        </button>
+      </div>
+
+      <!-- Сетка карточек пакетов -->
+      <div id="packages-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+        <!-- ПАКЕТ START -->
+        <article id="pkg-card-START" class="pkg-card rounded-2xl glass-card p-5 flex flex-col justify-between border border-white/10 hover:border-[#38E8FF]/40 transition-all">
+          <div class="space-y-3.5">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold tracking-wider bg-[#38E8FF]/15 text-[#38E8FF] border border-[#38E8FF]/30">
+                START
+              </span>
+              <span class="text-[11px] text-neutral-400 font-medium">Базовый старт</span>
+            </div>
+
+            <div>
+              <h3 class="text-lg font-extrabold text-white">Базовое производство контента</h3>
+              <div class="mt-1.5 text-xl font-black text-white">
+                20 000 – 30 000 ₽ <span class="text-xs font-normal text-neutral-400">/ месяц</span>
+              </div>
+            </div>
+
+            <ul class="space-y-2 text-xs sm:text-[13px] text-neutral-200 pt-1">
+              <li class="flex items-start gap-2">
+                <span class="text-[#38E8FF] font-bold mt-0.5">•</span>
+                <span><strong>4–5 видео</strong> в месяц</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-[#38E8FF] font-bold mt-0.5">•</span>
+                <span>Полный монтаж видео</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-[#38E8FF] font-bold mt-0.5">•</span>
+                <span>Монтаж рекламных интеграций</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-[#38E8FF] font-bold mt-0.5">•</span>
+                <span>Монтаж Shorts</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-[#38E8FF] font-bold mt-0.5">•</span>
+                <span>Создание превью к видео</span>
+              </li>
+            </ul>
+
+            <div class="rounded-xl bg-[#141414]/75 border border-white/[0.06] p-3 text-[11px] text-neutral-400 leading-relaxed">
+              <strong class="text-neutral-200">Индивидуальные условия:</strong> Если какой-либо пункт не подходит или нужен другой объём работ, мы готовы обсудить индивидуальные условия.
+            </div>
+          </div>
+
+          <button type="button" onclick="loadPackageIntoCalculator('START')" class="mt-4 w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-[#252529] hover:bg-[#2F2F35] active:scale-[0.98] text-white border border-[#38E8FF]/35 transition flex items-center justify-center gap-1.5">
+            <span>Загрузить в калькулятор</span>
+            <span class="text-[#38E8FF]">↓</span>
+          </button>
+        </article>
+
+        <!-- ПАКЕТ PRO -->
+        <article id="pkg-card-PRO" class="pkg-card relative rounded-2xl glass-card p-5 flex flex-col justify-between border-2 border-[#FF6A1A]/60 shadow-glowOrange transition-all">
+          <div class="space-y-3.5">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold tracking-wider bg-[#FF5500]/20 text-[#FF6A1A] border border-[#FF6A1A]/40">
+                PRO
+              </span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-gradient-to-r from-[#FF5500] to-[#7A28CB] text-white">
+                Популярный
+              </span>
+            </div>
+
+            <div>
+              <h3 class="text-lg font-extrabold text-white">Основной пакет комплексное производство</h3>
+              <div class="mt-1.5 text-xl font-black text-white">
+                45 000 – 60 000 ₽ <span class="text-xs font-normal text-neutral-400">/ месяц</span>
+              </div>
+            </div>
+
+            <ul class="space-y-2 text-xs sm:text-[13px] text-neutral-200 pt-1">
+              <li class="flex items-start gap-2">
+                <span class="text-[#FF6A1A] font-bold mt-0.5">•</span>
+                <span><strong>6–9 видео</strong> в месяц</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-[#FF6A1A] font-bold mt-0.5">•</span>
+                <span>Полный монтаж видео</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-[#FF6A1A] font-bold mt-0.5">•</span>
+                <span>Монтаж рекламных интеграций</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-[#FF6A1A] font-bold mt-0.5">•</span>
+                <span>Монтаж Shorts</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-[#FF6A1A] font-bold mt-0.5">•</span>
+                <span>Создание превью к видео</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-[#FF6A1A] font-bold mt-0.5">•</span>
+                <span>Разработка идей для видео <span class="text-neutral-400">(по необходимости)</span></span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-[#FF6A1A] font-bold mt-0.5">•</span>
+                <span>Поиск рекламодателей <span class="text-neutral-400">(по индивидуальному согласованию)</span></span>
+              </li>
+            </ul>
+
+            <div class="rounded-xl bg-[#141414]/75 border border-white/[0.06] p-3 text-[11px] text-neutral-400 leading-relaxed">
+              <strong class="text-neutral-200">Индивидуальные условия:</strong> Можно изменить объём производства, состав услуг и дополнительные задачи. Индивидуальные условия согласовываются заранее.
+            </div>
+          </div>
+
+          <button type="button" onclick="loadPackageIntoCalculator('PRO')" class="mt-4 w-full py-2.5 px-4 rounded-xl text-xs font-bold kadrovia-cta-btn text-white transition flex items-center justify-center gap-1.5">
+            <span>Загрузить в калькулятор</span>
+            <span>↓</span>
+          </button>
+        </article>
+
+        <!-- ПАКЕТ PREMIUM -->
+        <article id="pkg-card-PREMIUM" class="pkg-card rounded-2xl glass-card p-5 flex flex-col justify-between border border-[#7A28CB]/50 hover:border-[#A855F7]/70 transition-all">
+          <div class="space-y-3.5">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold tracking-wider bg-[#7A28CB]/25 text-[#C084FC] border border-[#7A28CB]/40">
+                PREMIUM
+              </span>
+              <span class="text-[11px] text-[#38E8FF] font-medium">Максимум задач</span>
+            </div>
+
+            <div>
+              <h3 class="text-lg font-extrabold text-white">Расширенное сопровождение</h3>
+              <div class="mt-1.5 text-xl font-black text-white">
+                75 000 – 100 000 ₽ <span class="text-xs font-normal text-neutral-400">/ месяц</span>
+              </div>
+            </div>
+
+            <ul class="space-y-2 text-xs sm:text-[13px] text-neutral-200 pt-1">
+              <li class="flex items-start gap-2">
+                <span class="text-[#C084FC] font-bold mt-0.5">•</span>
+                <span><strong>10–15 видео</strong> в месяц</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-[#C084FC] font-bold mt-0.5">•</span>
+                <span>Полный монтаж видео</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-[#C084FC] font-bold mt-0.5">•</span>
+                <span>Монтаж рекламных интеграций</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-[#C084FC] font-bold mt-0.5">•</span>
+                <span>Монтаж Shorts</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-[#C084FC] font-bold mt-0.5">•</span>
+                <span>Создание превью к видео</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-[#C084FC] font-bold mt-0.5">•</span>
+                <span>Регулярная разработка идей</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-[#C084FC] font-bold mt-0.5">•</span>
+                <span>Поиск рекламодателей <span class="text-neutral-400">(по индивидуальному согласованию)</span></span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-[#C084FC] font-bold mt-0.5">•</span>
+                <span>Разработка контент-плана</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-[#C084FC] font-bold mt-0.5">•</span>
+                <span>Приоритетная организация производства</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-[#C084FC] font-bold mt-0.5">•</span>
+                <span>Расширенное сопровождение канала</span>
+              </li>
+            </ul>
+
+            <div class="rounded-xl bg-[#141414]/75 border border-white/[0.06] p-3 text-[11px] text-neutral-400 leading-relaxed">
+              <strong class="text-neutral-200">Индивидуальные условия:</strong> Пакет можно адаптировать под канал: изменить количество материалов, набор услуг и условия взаимодействия.
+            </div>
+          </div>
+
+          <button type="button" onclick="loadPackageIntoCalculator('PREMIUM')" class="mt-4 w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-[#252529] hover:bg-[#2F2F35] active:scale-[0.98] text-white border border-[#A855F7]/40 transition flex items-center justify-center gap-1.5">
+            <span>Загрузить в калькулятор</span>
+            <span class="text-[#C084FC]">↓</span>
+          </button>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- 3. РАБОЧИЙ КАЛЬКУЛЯТОР ИНДИВИДУАЛЬНОГО ПАКЕТА -->
+    <section id="calculator" class="space-y-4 scroll-mt-16">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-[#38E8FF]">Индивидуальная сборка</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">Калькулятор пакета</h2>
+        </div>
+        <p class="text-xs text-neutral-400">
+          Выберите базовый пресет или настройте объём задач под ваш канал.
+        </p>
+      </div>
+
+      <div class="rounded-2xl glass-card p-4 sm:p-6 space-y-6">
+
+        <!-- Выбор стартового пресета -->
+        <div class="space-y-2">
+          <label class="block text-xs font-bold uppercase tracking-wider text-neutral-400">
+            Стартовый пресет
+          </label>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="preset-buttons">
+            <button type="button" data-preset="CUSTOM" onclick="loadPackageIntoCalculator('CUSTOM')" class="preset-btn py-2.5 px-3 rounded-xl text-xs font-bold border transition text-center">
+              Свой / С нуля
+            </button>
+            <button type="button" data-preset="START" onclick="loadPackageIntoCalculator('START')" class="preset-btn py-2.5 px-3 rounded-xl text-xs font-bold border transition text-center">
+              START
+            </button>
+            <button type="button" data-preset="PRO" onclick="loadPackageIntoCalculator('PRO')" class="preset-btn py-2.5 px-3 rounded-xl text-xs font-bold border transition text-center">
+              PRO
+            </button>
+            <button type="button" data-preset="PREMIUM" onclick="loadPackageIntoCalculator('PREMIUM')" class="preset-btn py-2.5 px-3 rounded-xl text-xs font-bold border transition text-center">
+              PREMIUM
+            </button>
+          </div>
+        </div>
+
+        <!-- Параметры объёма работ в месяц (слайдеры + степперы) -->
+        <div class="space-y-4">
+
+          <!-- 1. Полный монтаж видео -->
+          <div class="rounded-xl bg-[#161618] border border-white/[0.07] p-3.5 sm:p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-sm font-bold text-white">Полный монтаж видео</div>
+                <div class="text-[11px] text-neutral-400">Ориентир доп. монтажа: 3 000 – 6 000 ₽ / видео</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="stepParam('videos', -1)" class="w-8 h-8 rounded-lg bg-[#242428] hover:bg-[#2F2F35] active:scale-95 text-white font-bold text-base flex items-center justify-center border border-white/10">−</button>
+                <span id="val-videos" class="w-16 text-center text-sm font-extrabold text-[#FF6A1A]">0 шт.</span>
+                <button type="button" onclick="stepParam('videos', 1)" class="w-8 h-8 rounded-lg bg-[#242428] hover:bg-[#2F2F35] active:scale-95 text-white font-bold text-base flex items-center justify-center border border-white/10">+</button>
+              </div>
+            </div>
+            <input type="range" id="slider-videos" min="0" max="15" value="0" oninput="onSliderInput('videos', this.value)" class="kadrovia-slider" aria-label="Полный монтаж видео в месяц" />
+          </div>
+
+          <!-- 2. Монтаж Shorts -->
+          <div class="rounded-xl bg-[#161618] border border-white/[0.07] p-3.5 sm:p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-sm font-bold text-white">Монтаж Shorts</div>
+                <div class="text-[11px] text-neutral-400">Ориентир: 500 – 1 000 ₽ / Shorts</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="stepParam('shorts', -1)" class="w-8 h-8 rounded-lg bg-[#242428] hover:bg-[#2F2F35] active:scale-95 text-white font-bold text-base flex items-center justify-center border border-white/10">−</button>
+                <span id="val-shorts" class="w-16 text-center text-sm font-extrabold text-[#38E8FF]">0 шт.</span>
+                <button type="button" onclick="stepParam('shorts', 1)" class="w-8 h-8 rounded-lg bg-[#242428] hover:bg-[#2F2F35] active:scale-95 text-white font-bold text-base flex items-center justify-center border border-white/10">+</button>
+              </div>
+            </div>
+            <input type="range" id="slider-shorts" min="0" max="30" value="0" oninput="onSliderInput('shorts', this.value)" class="kadrovia-slider" aria-label="Монтаж Shorts в месяц" />
+          </div>
+
+          <!-- 3. Создание превью -->
+          <div class="rounded-xl bg-[#161618] border border-white/[0.07] p-3.5 sm:p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-sm font-bold text-white">Создание превью</div>
+                <div class="text-[11px] text-neutral-400">Ориентир: 700 – 1 500 ₽ / превью</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="stepParam('previews', -1)" class="w-8 h-8 rounded-lg bg-[#242428] hover:bg-[#2F2F35] active:scale-95 text-white font-bold text-base flex items-center justify-center border border-white/10">−</button>
+                <span id="val-previews" class="w-16 text-center text-sm font-extrabold text-[#C084FC]">0 шт.</span>
+                <button type="button" onclick="stepParam('previews', 1)" class="w-8 h-8 rounded-lg bg-[#242428] hover:bg-[#2F2F35] active:scale-95 text-white font-bold text-base flex items-center justify-center border border-white/10">+</button>
+              </div>
+            </div>
+            <input type="range" id="slider-previews" min="0" max="20" value="0" oninput="onSliderInput('previews', this.value)" class="kadrovia-slider" aria-label="Создание превью в месяц" />
+          </div>
+
+          <!-- 4. Разработка идей для видео -->
+          <div class="rounded-xl bg-[#161618] border border-white/[0.07] p-3.5 sm:p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-sm font-bold text-white">Разработка идей для видео</div>
+                <div class="text-[11px] text-neutral-400">Ориентир: 500 – 1 000 ₽ / идея</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="stepParam('ideas', -1)" class="w-8 h-8 rounded-lg bg-[#242428] hover:bg-[#2F2F35] active:scale-95 text-white font-bold text-base flex items-center justify-center border border-white/10">−</button>
+                <span id="val-ideas" class="w-16 text-center text-sm font-extrabold text-[#FF6A1A]">0 шт.</span>
+                <button type="button" onclick="stepParam('ideas', 1)" class="w-8 h-8 rounded-lg bg-[#242428] hover:bg-[#2F2F35] active:scale-95 text-white font-bold text-base flex items-center justify-center border border-white/10">+</button>
+              </div>
+            </div>
+            <input type="range" id="slider-ideas" min="0" max="15" value="0" oninput="onSliderInput('ideas', this.value)" class="kadrovia-slider" aria-label="Разработка идей для видео в месяц" />
+          </div>
+
+          <!-- 5. Написание сценария -->
+          <div class="rounded-xl bg-[#161618] border border-white/[0.07] p-3.5 sm:p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-sm font-bold text-white">Написание сценария</div>
+                <div class="text-[11px] text-neutral-400">Ориентир: 1 000 – 2 000 ₽ / сценарий</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="stepParam('scripts', -1)" class="w-8 h-8 rounded-lg bg-[#242428] hover:bg-[#2F2F35] active:scale-95 text-white font-bold text-base flex items-center justify-center border border-white/10">−</button>
+                <span id="val-scripts" class="w-16 text-center text-sm font-extrabold text-[#38E8FF]">0 шт.</span>
+                <button type="button" onclick="stepParam('scripts', 1)" class="w-8 h-8 rounded-lg bg-[#242428] hover:bg-[#2F2F35] active:scale-95 text-white font-bold text-base flex items-center justify-center border border-white/10">+</button>
+              </div>
+            </div>
+            <input type="range" id="slider-scripts" min="0" max="15" value="0" oninput="onSliderInput('scripts', this.value)" class="kadrovia-slider" aria-label="Написание сценария в месяц" />
+          </div>
+
+          <!-- 6. Монтаж рекламных интеграций -->
+          <div class="rounded-xl bg-[#161618] border border-white/[0.07] p-3.5 sm:p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-sm font-bold text-white">Монтаж рекламных интеграций</div>
+                <div class="text-[11px] text-neutral-400">Встраивание и оформление интеграций в роликах</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="stepParam('integrations', -1)" class="w-8 h-8 rounded-lg bg-[#242428] hover:bg-[#2F2F35] active:scale-95 text-white font-bold text-base flex items-center justify-center border border-white/10">−</button>
+                <span id="val-integrations" class="w-16 text-center text-sm font-extrabold text-[#C084FC]">0 шт.</span>
+                <button type="button" onclick="stepParam('integrations', 1)" class="w-8 h-8 rounded-lg bg-[#242428] hover:bg-[#2F2F35] active:scale-95 text-white font-bold text-base flex items-center justify-center border border-white/10">+</button>
+              </div>
+            </div>
+            <input type="range" id="slider-integrations" min="0" max="10" value="0" oninput="onSliderInput('integrations', this.value)" class="kadrovia-slider" aria-label="Монтаж рекламных интеграций в месяц" />
+          </div>
+
+        </div>
+
+        <!-- Дополнительные опции по согласованию -->
+        <div class="space-y-2.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-neutral-400">
+            Дополнительные опции (по индивидуальному согласованию)
+          </div>
+
+          <label class="flex items-start justify-between gap-3 rounded-xl bg-[#161618] border border-white/[0.07] p-3.5 cursor-pointer hover:border-white/15 transition">
+            <div class="space-y-0.5">
+              <div class="text-sm font-semibold text-white">Поиск рекламодателей</div>
+              <div class="text-[11px] text-neutral-400">Условия и формат подключаются по индивидуальному согласованию</div>
+            </div>
+            <input type="checkbox" id="opt-adSearch" onchange="recalculate()" class="mt-1 w-5 h-5 accent-[#FF5500] rounded cursor-pointer shrink-0" />
+          </label>
+
+          <label class="flex items-start justify-between gap-3 rounded-xl bg-[#161618] border border-white/[0.07] p-3.5 cursor-pointer hover:border-white/15 transition">
+            <div class="space-y-0.5">
+              <div class="text-sm font-semibold text-white">Разработка контент-плана</div>
+              <div class="text-[11px] text-neutral-400">Системное планирование тем и публикаций канала</div>
+            </div>
+            <input type="checkbox" id="opt-contentPlan" onchange="recalculate()" class="mt-1 w-5 h-5 accent-[#38E8FF] rounded cursor-pointer shrink-0" />
+          </label>
+
+          <label class="flex items-start justify-between gap-3 rounded-xl bg-[#161618] border border-white/[0.07] p-3.5 cursor-pointer hover:border-white/15 transition">
+            <div class="space-y-0.5">
+              <div class="text-sm font-semibold text-white">Приоритетная организация производства и расширенное сопровождение канала</div>
+              <div class="text-[11px] text-neutral-400">Ускоренный приоритет в продакшене и расширенное ведение</div>
+            </div>
+            <input type="checkbox" id="opt-prioritySupport" onchange="recalculate()" class="mt-1 w-5 h-5 accent-[#7A28CB] rounded cursor-pointer shrink-0" />
+          </label>
+        </div>
+
+        <!-- Блок расчёта и сводки -->
+        <div class="rounded-2xl bg-[#121214] border border-[#38E8FF]/30 p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/[0.08] pb-3.5">
+            <div>
+              <div class="text-xs font-semibold text-neutral-400">Ориентировочный диапазон в месяц</div>
+              <div id="calc-total-range" class="text-2xl sm:text-3xl font-black kadrovia-gradient-text mt-0.5">
+                0 – 0 ₽ / мес
+              </div>
+            </div>
+            <span id="calc-base-badge" class="self-start sm:self-center px-3 py-1 rounded-full text-xs font-bold bg-[#222226] text-neutral-200 border border-white/10">
+              Режим: Свой пакет
+            </span>
+          </div>
+
+          <!-- Детализация и выбранные задачи -->
+          <div class="space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-neutral-400">Выбранные задачи и разбивка</div>
+            <ul id="calc-breakdown" class="space-y-1.5 text-xs sm:text-sm text-neutral-200">
+              <li class="text-neutral-400">Выберите объём задач или загрузите базовый пакет.</li>
+            </ul>
+          </div>
+
+          <p class="text-[11px] text-neutral-400 leading-relaxed bg-white/[0.03] rounded-xl p-3 border border-white/[0.05]">
+            Итоговая стоимость зависит от объёма, сложности материалов и состава услуг и фиксируется до старта работы.
+          </p>
+
+          <!-- Кнопки копирования и отправки -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <button type="button" onclick="copySummaryToClipboard()" class="py-3 px-4 rounded-xl text-xs sm:text-sm font-bold bg-[#242429] hover:bg-[#2F2F36] active:scale-[0.98] text-white border border-white/15 transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4 text-[#38E8FF]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span>Скопировать заявку / Сводку пакета</span>
+            </button>
+
+            <button type="button" onclick="sendToTelegram()" class="kadrovia-cta-btn py-3 px-4 rounded-xl text-xs sm:text-sm font-bold text-white shadow-glowOrange flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z" />
+              </svg>
+              <span>Отправить в Telegram</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 4. КАК ПРОХОДИТ СОТРУДНИЧЕСТВО (01 – 06) -->
+    <section id="process" class="space-y-4 scroll-mt-16">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-[#FF6A1A]">Этапы работы</span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">Как проходит сотрудничество</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- 01 -->
+        <div class="rounded-2xl glass-card p-4 flex items-start gap-3.5">
+          <span class="text-lg font-black kadrovia-gradient-text shrink-0 leading-none pt-0.5">01</span>
+          <div>
+            <h3 class="text-sm font-extrabold text-white">Знакомство</h3>
+            <p class="text-xs text-neutral-300 mt-1 leading-relaxed">
+              Обсуждаем канал, задачи, формат контента и желаемую частоту публикаций.
+            </p>
+          </div>
+        </div>
+
+        <!-- 02 -->
+        <div class="rounded-2xl glass-card p-4 flex items-start gap-3.5">
+          <span class="text-lg font-black kadrovia-gradient-text shrink-0 leading-none pt-0.5">02</span>
+          <div>
+            <h3 class="text-sm font-extrabold text-white">Согласование</h3>
+            <p class="text-xs text-neutral-300 mt-1 leading-relaxed">
+              Подбираем пакет, фиксируем объём работ, стоимость, сроки и дополнительные условия.
+            </p>
+          </div>
+        </div>
+
+        <!-- 03 -->
+        <div class="rounded-2xl glass-card p-4 flex items-start gap-3.5">
+          <span class="text-lg font-black kadrovia-gradient-text shrink-0 leading-none pt-0.5">03</span>
+          <div>
+            <h3 class="text-sm font-extrabold text-white">Передача материалов</h3>
+            <p class="text-xs text-neutral-300 mt-1 leading-relaxed">
+              Блогер передаёт исходники, рекламные материалы и необходимые комментарии.
+            </p>
+          </div>
+        </div>
+
+        <!-- 04 -->
+        <div class="rounded-2xl glass-card p-4 flex items-start gap-3.5">
+          <span class="text-lg font-black kadrovia-gradient-text shrink-0 leading-none pt-0.5">04</span>
+          <div>
+            <h3 class="text-sm font-extrabold text-white">Производство</h3>
+            <p class="text-xs text-neutral-300 mt-1 leading-relaxed">
+              Kadrovia распределяет задачи между специалистами и организует выполнение.
+            </p>
+          </div>
+        </div>
+
+        <!-- 05 -->
+        <div class="rounded-2xl glass-card p-4 flex items-start gap-3.5">
+          <span class="text-lg font-black kadrovia-gradient-text shrink-0 leading-none pt-0.5">05</span>
+          <div>
+            <h3 class="text-sm font-extrabold text-white">Проверка</h3>
+            <p class="text-xs text-neutral-300 mt-1 leading-relaxed">
+              Проверяем готовые материалы и организуем согласованные правки.
+            </p>
+          </div>
+        </div>
+
+        <!-- 06 -->
+        <div class="rounded-2xl glass-card p-4 flex items-start gap-3.5">
+          <span class="text-lg font-black kadrovia-gradient-text shrink-0 leading-none pt-0.5">06</span>
+          <div>
+            <h3 class="text-sm font-extrabold text-white">Передача результата</h3>
+            <p class="text-xs text-neutral-300 mt-1 leading-relaxed">
+              Передаём готовые материалы блогеру для финального согласования и публикации.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- УСЛОВИЯ И ИНДИВИДУАЛЬНЫЙ ПОДХОД -->
+    <section class="rounded-2xl glass-card p-5 space-y-3 border border-white/10">
+      <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-[#38E8FF]"></span>
+        <span>Условия и индивидуальный подход</span>
+      </h2>
+      <ul class="space-y-2 text-xs sm:text-sm text-neutral-300 leading-relaxed">
+        <li class="flex items-start gap-2">
+          <span class="text-[#FF6A1A] font-bold">•</span>
+          <span>Пакеты являются базовыми предложениями, а не строгими ограничениями.</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-[#FF6A1A] font-bold">•</span>
+          <span>Если какой-либо пункт не подходит, его можно изменить или заменить другой услугой.</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-[#38E8FF] font-bold">•</span>
+          <span>Количество видео, Shorts и других материалов согласовывается заранее.</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-[#38E8FF] font-bold">•</span>
+          <span>Сроки выполнения, количество раундов правок и порядок согласования фиксируются до начала работы.</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-[#C084FC] font-bold">•</span>
+          <span>Поиск рекламодателей, разработка идей и сценариев подключаются по отдельному согласованию.</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-[#C084FC] font-bold">•</span>
+          <span>Итоговая стоимость зависит от объёма, сложности материалов и состава услуг.</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- ЗАВЕРШАЮЩИЙ БАННЕР -->
+    <section class="relative overflow-hidden rounded-2xl p-6 border border-[#FF6A1A]/35 bg-gradient-to-br from-[#1E1A24] via-[#1B1820] to-[#141A1F] text-center space-y-4">
+      <div class="space-y-1.5 max-w-xl mx-auto">
+        <h2 class="text-xl sm:text-2xl font-black text-white leading-snug">
+          Сосредоточьтесь на создании контента — <span class="kadrovia-gradient-text">производственные задачи мы организуем.</span>
+        </h2>
+        <p class="text-xs sm:text-sm text-neutral-300">
+          Свяжитесь с Kadrovia, чтобы обсудить задачи вашего канала и подобрать подходящий формат сотрудничества.
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-1">
+        <button type="button" onclick="sendToTelegram()" class="w-full sm:w-auto kadrovia-cta-btn text-white font-bold text-sm py-3 px-6 rounded-xl shadow-glowOrange">
+          Обсудить задачи с Kadrovia
+        </button>
+        <a href="#calculator" class="w-full sm:w-auto py-3 px-5 rounded-xl text-sm font-semibold bg-[#242428] hover:bg-[#2E2E35] text-neutral-200 border border-white/10 transition">
+          Настроить пакет
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Нижняя навигационная панель для удобства в Telegram Mini App на мобильных -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 sm:hidden bg-[#161618]/95 backdrop-blur-xl border-t border-white/10 px-2 py-1.5">
+    <div class="max-w-md mx-auto grid grid-cols-4 gap-1 text-center">
+      <a href="#top" class="flex flex-col items-center justify-center py-1.5 rounded-lg text-[11px] font-semibold text-neutral-300 hover:text-white">
+        <span>Главная</span>
+      </a>
+      <a href="#packages" class="flex flex-col items-center justify-center py-1.5 rounded-lg text-[11px] font-semibold text-neutral-300 hover:text-white">
+        <span>Пакеты</span>
+      </a>
+      <a href="#calculator" class="flex flex-col items-center justify-center py-1.5 rounded-lg text-[11px] font-bold text-[#38E8FF] bg-[#38E8FF]/10 border border-[#38E8FF]/25">
+        <span>Расчёт</span>
+      </a>
+      <a href="#process" class="flex flex-col items-center justify-center py-1.5 rounded-lg text-[11px] font-semibold text-neutral-300 hover:text-white">
+        <span>Этапы</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- Модальное окно сводки / отправки в Telegram (без alert/confirm) -->
+  <div id="summary-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl glass-card border border-white/15 p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white">Заявка для KADROVIA</h3>
+        <button type="button" onclick="closeSummaryModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/15 text-neutral-200 flex items-center justify-center text-sm font-bold">
+          ✕
+        </button>
+      </div>
+
+      <p class="text-xs text-neutral-400">
+        Сводка сформирована на основе вашего калькулятора. Скопируйте текст или откройте диалог в Telegram.
+      </p>
+
+      <pre id="modal-summary-text" class="w-full max-h-60 overflow-y-auto rounded-xl bg-[#111113] border border-white/10 p-3 text-xs text-neutral-200 whitespace-pre-wrap font-sans leading-relaxed"></pre>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="copySummaryToClipboard()" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-[#25252A] hover:bg-[#303038] text-white border border-white/15 transition">
+          Скопировать текст
+        </button>
+        <a id="tg-share-link" href="https://t.me/share/url?url=https://t.me" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl text-xs font-bold kadrovia-cta-btn text-white text-center flex items-center justify-center">
+          Открыть Telegram
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Тост-уведомление -->
+  <div id="toast" class="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-[#222227] text-white text-xs font-semibold border border-[#38E8FF]/40 shadow-glowCyan">
+    <span id="toast-message">Готово</span>
+  </div>
+
+  <script>
+    /**
+     * Инициализация Telegram WebApp API с безопасным откатом для обычного браузера
+     */
+    const tgApp = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+
+    function initTelegramWebApp() {
+      try {
+        if (tgApp) {
+          tgApp.ready();
+          if (typeof tgApp.expand === 'function') {
+            tgApp.expand();
+          }
+          if (typeof tgApp.setHeaderColor === 'function') {
+            tgApp.setHeaderColor('#141414');
+          }
+          if (typeof tgApp.setBackgroundColor === 'function') {
+            tgApp.setBackgroundColor('#141414');
+          }
+        }
+      } catch (err) {
+        console.warn('Telegram WebApp инициализация пропущена:', err);
+      }
+    }
+
+    /**
+     * Ориентировочные расценки из PDF (в рублях за единицу) и базовые пресеты пакетов.
+     * Для базовых пакетов START / PRO / PREMIUM задаётся стартовый диапазон,
+     * а сверх базового объёма или при ручной сборке («Свой / С нуля») добавляются позиции.
+     */
+    const RATES = {
+      videos: { min: 3000, max: 6000, label: 'Полный монтаж видео', unit: 'видео' },
+      shorts: { min: 500, max: 1000, label: 'Монтаж Shorts', unit: 'Shorts' },
+      previews: { min: 700, max: 1500, label: 'Создание превью', unit: 'превью' },
+      ideas: { min: 500, max: 1000, label: 'Разработка идей для видео', unit: 'идея' },
+      scripts: { min: 1000, max: 2000, label: 'Написание сценария', unit: 'сценарий' },
+      integrations: { min: 1500, max: 3000, label: 'Монтаж рекламных интеграций', unit: 'интеграция' },
+    };
+
+    const PRESETS = {
+      CUSTOM: {
+        name: 'Свой / С нуля',
+        baseMin: 0,
+        baseMax: 0,
+        included: { videos: 0, shorts: 0, previews: 0, ideas: 0, scripts: 0, integrations: 0 },
+        params: { videos: 4, shorts: 4, previews: 4, ideas: 0, scripts: 0, integrations: 1 },
+        options: { adSearch: false, contentPlan: false, prioritySupport: false },
+      },
+      START: {
+        name: 'START',
+        baseMin: 20000,
+        baseMax: 30000,
+        included: { videos: 5, shorts: 4, previews: 5, ideas: 0, scripts: 0, integrations: 2 },
+        params: { videos: 5, shorts: 4, previews: 5, ideas: 0, scripts: 0, integrations: 2 },
+        options: { adSearch: false, contentPlan: false, prioritySupport: false },
+      },
+      PRO: {
+        name: 'PRO',
+        baseMin: 45000,
+        baseMax: 60000,
+        included: { videos: 8, shorts: 8, previews: 8, ideas: 4, scripts: 0, integrations: 3 },
+        params: { videos: 8, shorts: 8, previews: 8, ideas: 4, scripts: 0, integrations: 3 },
+        options: { adSearch: false, contentPlan: false, prioritySupport: false },
+      },
+      PREMIUM: {
+        name: 'PREMIUM',
+        baseMin: 75000,
+        baseMax: 100000,
+        included: { videos: 12, shorts: 15, previews: 12, ideas: 12, scripts: 0, integrations: 5 },
+        params: { videos: 12, shorts: 15, previews: 12, ideas: 12, scripts: 0, integrations: 5 },
+        options: { adSearch: true, contentPlan: true, prioritySupport: true },
+      },
+    };
+
+    // Текущее состояние калькулятора
+    const calcState = {
+      preset: 'PRO',
+      params: {
+        videos: 8,
+        shorts: 8,
+        previews: 8,
+        ideas: 4,
+        scripts: 0,
+        integrations: 3,
+      },
+      options: {
+        adSearch: false,
+        contentPlan: false,
+        prioritySupport: false,
+      },
+    };
+
+    let lastGeneratedSummary = '';
+
+    /**
+     * Форматирование числа с пробелами (например, 45 000)
+     */
+    function formatRub(num) {
+      return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    }
+
+    /**
+     * Переключение вкладок базовых пакетов (на мобильных удобно смотреть по одному или все сразу)
+     */
+    function selectPackageTab(mode) {
+      const tabs = document.querySelectorAll('.pkg-tab');
+      tabs.forEach((btn) => {
+        btn.className = 'pkg-tab px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition bg-[#1E1E1E] text-neutral-300 border border-white/10 hover:border-white/20';
+      });
+
+      const activeTab = document.getElementById(`tab-${mode}`);
+      if (activeTab) {
+        activeTab.className = 'pkg-tab px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition bg-[#38E8FF]/15 text-[#38E8FF] border border-[#38E8FF]/40';
+      }
+
+      const cards = document.querySelectorAll('.pkg-card');
+      cards.forEach((card) => {
+        if (mode === 'ALL') {
+          card.classList.remove('hidden');
+        } else {
+          const isMatch = card.id === `pkg-card-${mode}`;
+          card.classList.toggle('hidden', !isMatch);
+        }
+      });
+    }
+
+    /**
+     * Загрузка выбранного пакета или пресета в калькулятор с плавным скроллом
+     */
+    function loadPackageIntoCalculator(presetKey) {
+      const preset = PRESETS[presetKey] || PRESETS.CUSTOM;
+      calcState.preset = presetKey;
+      calcState.params = { ...preset.params };
+      calcState.options = { ...preset.options };
+
+      syncControlsFromState();
+      recalculate();
+
+      const calcEl = document.getElementById('calculator');
+      if (calcEl) {
+        calcEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      showToast(`Загружен пресет: ${preset.name}`);
+    }
+
+    /**
+     * Синхронизация значений слайдеров, счётчиков и чекбоксов из calcState
+     */
+    function syncControlsFromState() {
+      Object.keys(calcState.params).forEach((key) => {
+        const val = calcState.params[key];
+        const slider = document.getElementById(`slider-${key}`);
+        const label = document.getElementById(`val-${key}`);
+        if (slider) slider.value = val;
+        if (label) label.textContent = `${val} шт.`;
+      });
+
+      document.getElementById('opt-adSearch').checked = calcState.options.adSearch;
+      document.getElementById('opt-contentPlan').checked = calcState.options.contentPlan;
+      document.getElementById('opt-prioritySupport').checked = calcState.options.prioritySupport;
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        const isSelected = btn.getAttribute('data-preset') === calcState.preset;
+        btn.className = isSelected
+          ? 'preset-btn py-2.5 px-3 rounded-xl text-xs font-bold border transition text-center bg-[#FF5500]/20 text-white border-[#FF6A1A]'
+          : 'preset-btn py-2.5 px-3 rounded-xl text-xs font-bold border transition text-center bg-[#18181A] text-neutral-300 border-white/10 hover:border-white/20';
+      });
+    }
+
+    /**
+     * Обработка изменения ползунка
+     */
+    function onSliderInput(key, rawValue) {
+      const num = parseInt(rawValue, 10) || 0;
+      calcState.params[key] = num;
+      const label = document.getElementById(`val-${key}`);
+      if (label) label.textContent = `${num} шт.`;
+      recalculate();
+    }
+
+    /**
+     * Изменение параметра кнопками + / - с учётом границ слайдера
+     */
+    function stepParam(key, delta) {
+      const slider = document.getElementById(`slider-${key}`);
+      const min = slider ? parseInt(slider.min, 10) : 0;
+      const max = slider ? parseInt(slider.max, 10) : 30;
+      const nextVal = Math.max(min, Math.min(max, (calcState.params[key] || 0) + delta));
+      calcState.params[key] = nextVal;
+
+      if (slider) slider.value = nextVal;
+      const label = document.getElementById(`val-${key}`);
+      if (label) label.textContent = `${nextVal} шт.`;
+
+      recalculate();
+    }
+
+    /**
+     * Пересчёт итогового диапазона стоимости и формирование разбивки
+     */
+    function recalculate() {
+      try {
+        calcState.options.adSearch = document.getElementById('opt-adSearch').checked;
+        calcState.options.contentPlan = document.getElementById('opt-contentPlan').checked;
+        calcState.options.prioritySupport = document.getElementById('opt-prioritySupport').checked;
+
+        const preset = PRESETS[calcState.preset] || PRESETS.CUSTOM;
+        let totalMin = preset.baseMin;
+        let totalMax = preset.baseMax;
+
+        const breakdownItems = [];
+
+        if (preset.baseMax > 0) {
+          breakdownItems.push(
+            `База пакета ${preset.name}: ${formatRub(preset.baseMin)} – ${formatRub(preset.baseMax)} ₽`
+          );
+        }
+
+        // Расчёт по каждой позиции:
+        // Если выбран пакет с включённым объёмом, считаем доплату за единицы сверх включённых;
+        // если режим «Свой / С нуля» (baseMax === 0), считаем каждую выбранную единицу по ориентиру PDF.
+        Object.keys(RATES).forEach((key) => {
+          const rate = RATES[key];
+          const currentQty = calcState.params[key] || 0;
+          const includedQty = preset.baseMax > 0 ? (preset.included[key] || 0) : 0;
+
+          if (currentQty > 0) {
+            if (preset.baseMax > 0) {
+              const extraQty = Math.max(0, currentQty - includedQty);
+              if (extraQty > 0) {
+                const extraMin = extraQty * rate.min;
+                const extraMax = extraQty * rate.max;
+                totalMin += extraMin;
+                totalMax += extraMax;
+                breakdownItems.push(
+                  `${rate.label}: ${currentQty} шт. (+${extraQty} сверх пакета → +${formatRub(extraMin)} – ${formatRub(extraMax)} ₽)`
+                );
+              } else {
+                breakdownItems.push(
+                  `${rate.label}: ${currentQty} шт. (в рамках пакета ${preset.name})`
+                );
+              }
+            } else {
+              const itemMin = currentQty * rate.min;
+              const itemMax = currentQty * rate.max;
+              totalMin += itemMin;
+              totalMax += itemMax;
+              breakdownItems.push(
+                `${rate.label}: ${currentQty} шт. (${formatRub(itemMin)} – ${formatRub(itemMax)} ₽)`
+              );
+            }
+          }
+        });
+
+        // Дополнительные опции по согласованию
+        const agreedOptions = [];
+        if (calcState.options.adSearch) {
+          agreedOptions.push('Поиск рекламодателей (по индивидуальному согласованию)');
+        }
+        if (calcState.options.contentPlan) {
+          agreedOptions.push('Разработка контент-плана (по согласованию)');
+        }
+        if (calcState.options.prioritySupport) {
+          agreedOptions.push('Приоритетная организация производства и расширенное сопровождение канала');
+        }
+
+        agreedOptions.forEach((optText) => {
+          breakdownItems.push(`Опция: ${optText}`);
+        });
+
+        // Обновление UI диапазона и бейджа
+        const rangeEl = document.getElementById('calc-total-range');
+        if (rangeEl) {
+          rangeEl.textContent = `${formatRub(totalMin)} – ${formatRub(totalMax)} ₽ / мес`;
+        }
+
+        const badgeEl = document.getElementById('calc-base-badge');
+        if (badgeEl) {
+          badgeEl.textContent = `Пресет: ${preset.name}`;
+        }
+
+        // Обновление списка разбивки
+        const listEl = document.getElementById('calc-breakdown');
+        if (listEl) {
+          if (breakdownItems.length === 0) {
+            listEl.innerHTML = '<li class="text-neutral-400">Выберите объём задач или загрузите базовый пакет.</li>';
+          } else {
+            listEl.innerHTML = breakdownItems
+              .map(
+                (line) =>
+                  `<li class="flex items-start gap-2"><span class="text-[#38E8FF] font-bold">•</span><span>${escapeHtml(line)}</span></li>`
+              )
+              .join('');
+          }
+        }
+
+        // Формирование текстовой сводки для копирования / отправки в Telegram
+        const lines = [
+          'KADROVIA — Сводка индивидуального пакета',
+          `Пресет: ${preset.name}`,
+          `Ориентировочный диапазон: ${formatRub(totalMin)} – ${formatRub(totalMax)} ₽ / мес`,
+          '',
+          'Состав задач:',
+          ...breakdownItems.map((b) => `- ${b}`),
+          '',
+          'Итоговая стоимость зависит от объёма, сложности материалов и состава услуг и фиксируется до старта работы.',
+        ];
+        lastGeneratedSummary = lines.join('\n');
+      } catch (err) {
+        console.error('Ошибка пересчёта калькулятора:', err);
+      }
+    }
+
+    /**
+     * Экранирование спецсимволов при выводе в HTML
+     */
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /**
+     * Копирование сводки в буфер обмена с поддержкой iFrame/Telegram WebView
+     */
+    function copySummaryToClipboard() {
+      if (!lastGeneratedSummary) recalculate();
+
+      const textToCopy = lastGeneratedSummary;
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(textToCopy).then(
+            () => showToast('Сводка пакета скопирована в буфер обмена'),
+            () => fallbackCopy(textToCopy)
+          );
+        } else {
+          fallbackCopy(textToCopy);
+        }
+      } catch (_) {
+        fallbackCopy(textToCopy);
+      }
+    }
+
+    function fallbackCopy(text) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        showToast('Сводка пакета скопирована в буфер обмена');
+      } catch (err) {
+        showToast('Не удалось скопировать автоматически — текст открыт в окне');
+        openSummaryModal();
+      }
+    }
+
+    /**
+     * Отправка заявки в Telegram:
+     * Если открыто внутри Telegram WebApp с sendData, отправляем данные;
+     * иначе открываем удобное окно со сводкой и ссылкой для отправки в Telegram.
+     */
+    function sendToTelegram() {
+      if (!lastGeneratedSummary) recalculate();
+
+      try {
+        if (tgApp && tgApp.initData && typeof tgApp.sendData === 'function') {
+          tgApp.sendData(JSON.stringify({
+            agency: 'KADROVIA',
+            preset: calcState.preset,
+            params: calcState.params,
+            options: calcState.options,
+            summary: lastGeneratedSummary,
+          }));
+          showToast('Данные пакета отправлены в чат Telegram');
+          return;
+        }
+      } catch (err) {
+        console.warn('sendData недоступен в текущем контексте:', err);
+      }
+
+      openSummaryModal();
+    }
+
+    function openSummaryModal() {
+      const modal = document.getElementById('summary-modal');
+      const pre = document.getElementById('modal-summary-text');
+      const shareLink = document.getElementById('tg-share-link');
+
+      if (pre) pre.textContent = lastGeneratedSummary;
+      if (shareLink) {
+        const encoded = encodeURIComponent(lastGeneratedSummary);
+        shareLink.href = `https://t.me/share/url?url=${encodeURIComponent('https://t.me')}&text=${encoded}`;
+      }
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeSummaryModal() {
+      const modal = document.getElementById('summary-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    /**
+     * Показ тост-уведомления вместо alert()
+     */
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      if (!toast || !msgEl) return;
+
+      msgEl.textContent = message;
+      toast.classList.remove('hidden');
+      toast.classList.add('toast-visible');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('toast-visible');
+      }, 2600);
+    }
+
+    // Старт приложения при загрузке DOM
+    document.addEventListener('DOMContentLoaded', () => {
+      initTelegramWebApp();
+      syncControlsFromState();
+      recalculate();
+    });
+  </script>
+</body>
+</html>
